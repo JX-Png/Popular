@@ -25,7 +25,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; 
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
     }
 
         /* Hover effect for the book card */
@@ -103,7 +103,7 @@
 
     /* --- Modal Popup Styles --- */
     .modal {
-        display: none; /* Hidden by default */
+        display: none; 
         position: fixed;
         z-index: 1000;
         left: 0;
@@ -111,7 +111,7 @@
         width: 100%;
         height: 100%;
         overflow: auto;
-        background-color: rgba(0,0,0,0.5); /* Black background with opacity */
+        background-color: rgba(0,0,0,0.5); 
     }
 
     .modal-content {
@@ -184,6 +184,16 @@
             border: none;
         }
 
+    .alert-success {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+
     @@keyframes fadeIn {
         from {
             opacity: 0
@@ -196,6 +206,13 @@
 </style>
 
 <partial name="_Header" />
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success" role="alert">
+        @Model.StatusMessage
+    </div>
+}
 
 <div class="book-gallery">
     @foreach (var book in Model.Books)
@@ -218,13 +235,13 @@
             </div>
             <div class="book-actions">
                 <button class="btn view-info-btn"
+                        data-id="@book.Id"
                         data-title="@book.Title"
                         data-author="@book.Author"
                         data-price="@book.Price.ToString("C")"
                         data-genre="@book.Genre"
                         data-description="@book.Description"
-                        data-image-src="@(book.ImageData != null ? $"data:{book.ImageMimeType};base64,{Convert.ToBase64String(book.ImageData)}" : book.ImageUrl)"
-                        data-cart-url="@Url.Page("/Cart", "AddToCart", new { id = book.Id })">
+                        data-image-src="@(book.ImageData != null ? $"data:{book.ImageMimeType};base64,{Convert.ToBase64String(book.ImageData)}" : book.ImageUrl)">
                     View Info
                 </button>
                 <form method="post" asp-page-handler="AddToCart">
@@ -251,7 +268,10 @@
                 <p><strong>Genre:</strong> <span id="modal-book-genre"></span></p>
                 <p class="description" id="modal-book-description"></p>
                 <div class="modal-add-to-cart">
-                    <a id="modal-add-to-cart-link" href="#" class="btn">Add to Cart</a>
+                    <form method="post" asp-page-handler="AddToCart">
+                        <input type="hidden" name="id" id="modal-book-id" value="" />
+                        <button type="submit" class="btn">Add to Cart</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -273,7 +293,7 @@
                 document.getElementById('modal-book-price').textContent = data.price;
                 document.getElementById('modal-book-genre').textContent = data.genre;
                 document.getElementById('modal-book-description').textContent = data.description;
-                document.getElementById('modal-add-to-cart-link').href = data.cartUrl;
+                document.getElementById('modal-book-id').value = data.id;
                 modal.style.display = 'block';
             }
 
@@ -281,13 +301,13 @@
             viewInfoButtons.forEach(button => {
                 button.addEventListener('click', function () {
                     const bookData = {
+                        id: this.dataset.id,
                         title: this.dataset.title,
                         author: this.dataset.author,
                         price: this.dataset.price,
                         genre: this.dataset.genre,
                         description: this.dataset.description,
-                        imageSrc: this.dataset.imageSrc,
-                        cartUrl: this.dataset.cartUrl
+                        imageSrc: this.dataset.imageSrc
                     };
                     openModal(bookData);
                 });

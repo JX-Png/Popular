@@ -24,12 +24,15 @@ namespace PopularBookstore.Pages
 
         public List<Book> Books { get; set; } = new List<Book>();
 
+        [TempData]
+        public string StatusMessage { get; set; }
+
         public async Task OnGetAsync()
         {
             Books = await _context.Books.ToListAsync();
         }
 
-        public IActionResult OnPostAddToCart(int id)
+        public async Task<IActionResult> OnPostAddToCartAsync(int id)
         {
             var cartCookieName = _cartService.GetCartCookieName();
             var cartJson = Request.Cookies[cartCookieName];
@@ -54,6 +57,12 @@ namespace PopularBookstore.Pages
             {
                 Expires = System.DateTime.Now.AddDays(30)
             });
+
+            var book = await _context.Books.FindAsync(id);
+            if (book != null)
+            {
+                StatusMessage = $"'{book.Title}' has been added to your cart.";
+            }
 
             return RedirectToPage();
         }
